@@ -1,5 +1,5 @@
-# Import libraries
 
+# 1. Import libraries
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -7,37 +7,23 @@ import plotly.express as px
 from pathlib import Path
 
 
-# Configure the dashboard page
-
+# 2. Page settings
 st.set_page_config(
     page_title="Hypertension Analytics",
     layout="wide"
 )
 
-# Dashboard colour settings
 
+# 3. Colours and categories
 DARK = "#202124"
 BLUE = "#9CC7E8"
 TEAL = "#A7D8CF"
 ORANGE = "#F2B880"
 WHITE = "#FFFFFF"
 
-STATUS_COLOURS = {
-    "Yes": ORANGE,
-    "No": BLUE
-}
+STATUS_COLOURS = {"Yes": ORANGE, "No": BLUE}
 
-
-# Category order
-
-AGE_ORDER = [
-    "18–29",
-    "30–39",
-    "40–49",
-    "50–59",
-    "60–69",
-    "70+"
-]
+AGE_ORDER = ["18–29", "30–39", "40–49", "50–59", "60–69", "70+"]
 
 BMI_ORDER = [
     "Underweight",
@@ -46,145 +32,188 @@ BMI_ORDER = [
     "Obesity"
 ]
 
-# Dataset file locations
+PAGES = [
+    "Overview",
+    "Population Profile",
+    "Health Indicators",
+    "Lifestyle Insights",
+    "Risk Patterns",
+    "Dataset Information"
+]
 
+
+# 4. Dataset settings
 DATA_PATH = Path("data/hypertension_cleaned.csv")
 RAW_DATA_PATH = Path("data/hypertension_dataset_5000.csv")
 
-
-# Required dataset columns
-
 REQUIRED_COLUMNS = [
-    "Age",
-    "Gender",
-    "BMI",
-    "Hypertension",
-    "Physical_Activity",
-    "Smoking_Status",
-    "Alcohol_Consumption",
-    "Sleep_Hours",
-    "Family_History_HTN",
-    "Salt_Intake",
-    "Stress_Level",
-    "Waist_Circumference_cm",
-    "Creatinine_mg_dL",
-    "Fasting_Glucose_mg_dL",
+    "Age", "Gender", "BMI", "Hypertension",
+    "Physical_Activity", "Smoking_Status",
+    "Alcohol_Consumption", "Sleep_Hours",
+    "Family_History_HTN", "Salt_Intake",
+    "Stress_Level", "Waist_Circumference_cm",
+    "Creatinine_mg_dL", "Fasting_Glucose_mg_dL",
     "Cholesterol_mg_dL"
 ]
-
-# Expected hypertension counts
 
 EXPECTED_STATUS = {
     "No": 3157,
     "Yes": 1692
 }
 
-
-# Expected gender and hypertension counts
-
 EXPECTED_GENDER = {
-    "Male": {
-        "No": 1328,
-        "Yes": 1018
-    },
-    "Female": {
-        "No": 1829,
-        "Yes": 674
-    }
+    "Male": {"No": 1328, "Yes": 1018},
+    "Female": {"No": 1829, "Yes": 674}
 }
 
 
-#Expected total number of rows
-
-EXPECTED_ROWS = 4849
-
-# Dashboard styling
-
+# 5. Dashboard design
 st.markdown("""
 <style>
-
-/* Main dashboard background */
-.stApp {
-    background-color: #FFFFFF;
+:root {
+    color-scheme: light;
 }
 
-/* Main page heading */
-h1 {
+html, body, .stApp,
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"] {
+    background: #FFFFFF !important;
+    color: #202124 !important;
+}
+
+.block-container {
+    max-width: 1500px;
+    padding-top: 1.3rem;
+    padding-bottom: 2rem;
+}
+
+h1, h2, h3, h4, p, label {
     color: #202124;
-    font-weight: 700;
 }
 
-/* Section headings */
-h2, h3 {
+.dashboard-header {
+    background: #FFFFFF;
+    border: 1px solid #D5D9DE;
+    border-left: 5px solid #8DB9D8;
+    padding: 24px 28px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.dashboard-header h1 {
     color: #202124;
+    margin: 0;
+    font-size: 30px;
 }
 
-/* Metric cards */
-div[data-testid="stMetric"] {
-    background-color: #F5F8FA;
-    border: 1px solid #E1E6EB;
-    padding: 16px;
-    border-radius: 10px;
+.dashboard-header p {
+    color: #333333;
+    margin-top: 8px;
 }
 
-/* Navigation buttons */
+.metric-card {
+    background: #FFFFFF;
+    border: 1px solid #D5D9DE;
+    border-radius: 12px;
+    padding: 19px;
+    min-height: 112px;
+}
+
+.metric-label {
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.metric-value {
+    font-size: 28px;
+    font-weight: 750;
+    margin-top: 8px;
+}
+
+.metric-note {
+    color: #4B5563;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.section-title {
+    font-size: 21px;
+    font-weight: 750;
+    margin: 15px 0 5px;
+}
+
 div.stButton > button {
     width: 100%;
-    height: 64px;
-    min-height: 64px;
+    height: 64px !important;
+    min-height: 64px !important;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
     white-space: normal;
     padding: 10px 14px;
-    background-color: #FFFFFF;
-    color: #202124;
-    border: 1px solid #BFC6CE;
+    background: #FFFFFF !important;
+    color: #202124 !important;
+    border: 1px solid #BFC6CE !important;
     border-radius: 10px;
     font-weight: 650;
+    box-shadow: none !important;
     line-height: 1.3;
 }
 
-/* Navigation button hover */
 div.stButton > button:hover {
-    background-color: #F1F6FA;
-    border-color: #6F9FBE;
+    background: #F1F6FA !important;
+    border-color: #6F9FBE !important;
 }
 
-/* Selected navigation button */
 div.stButton > button[kind="primary"] {
-    background-color: #EAF2F8;
-    border: 2px solid #6F9FBE;
+    background: #EAF2F8 !important;
+    border: 2px solid #6F9FBE !important;
 }
 
-/* Dashboard footer */
+[data-testid="stDataFrame"],
+[data-testid="stTable"] {
+    background: #FFFFFF !important;
+    border: 1px solid #D5D9DE;
+    border-radius: 9px;
+}
+
+input, textarea {
+    background: #FFFFFF !important;
+    color: #202124 !important;
+}
+
+div.stDownloadButton > button {
+    background: #FFFFFF !important;
+    color: #202124 !important;
+    border: 1px solid #8A949E !important;
+    border-radius: 9px;
+}
+
+div[data-testid="stPlotlyChart"] {
+    background: #FFFFFF !important;
+    border: 1px solid #D5D9DE;
+    border-radius: 12px;
+    padding: 6px;
+}
+
 .dashboard-footer {
     text-align: center;
-    color: #777777;
-    padding: 20px;
-    font-size: 13px;
+    color: #333333;
+    padding: 18px;
+    font-size: 12px;
 }
-
 </style>
-""")
+""", unsafe_allow_html=True)
 
-# Load and clean the dataset
 
+# 6. Load and prepare the dataset
 @st.cache_data
-def load_data(file_path, is_raw=False):
+def load_data(file_path):
 
-    # Read the CSV file
     data = pd.read_csv(file_path)
-
-    # Clean column names
     data.columns = data.columns.str.strip()
 
-    # Remove extra spaces from text values
-    for column in data.select_dtypes(include="object").columns:
-        data[column] = data[column].str.strip()
-
-    # Check required columns
     missing_columns = [
         column for column in REQUIRED_COLUMNS
         if column not in data.columns
@@ -192,19 +221,23 @@ def load_data(file_path, is_raw=False):
 
     if missing_columns:
         raise ValueError(
-            f"Missing required columns: {missing_columns}"
+            "Missing columns: " + ", ".join(missing_columns)
         )
 
-    # Standardise gender values
+    text_columns = data.select_dtypes(
+        include=["object", "category", "string"]
+    ).columns
+
+    for column in text_columns:
+        data[column] = data[column].astype("string").str.strip()
+
     data["Gender"] = data["Gender"].str.title()
 
-    # Standardise hypertension values
     data["Hypertension"] = (
         data["Hypertension"]
-        .astype(str)
-        .str.strip()
+        .astype("string")
         .str.lower()
-        .replace({
+        .map({
             "yes": "Yes",
             "no": "No",
             "1": "Yes",
@@ -212,58 +245,44 @@ def load_data(file_path, is_raw=False):
         })
     )
 
-    # Keep valid hypertension records
-    data = data[
-        data["Hypertension"].isin(["Yes", "No"])
-    ].copy()
+    data = data[data["Hypertension"].isin(["Yes", "No"])].copy()
 
-    # Handle missing values in the original dataset
-    if is_raw:
+    # Handle missing values in the raw dataset
+    if Path(file_path).name == RAW_DATA_PATH.name:
 
         data["Alcohol_Consumption"] = (
             data["Alcohol_Consumption"].fillna("Unknown")
         )
 
         data["Sleep_Hours"] = pd.to_numeric(
-            data["Sleep_Hours"],
-            errors="coerce"
+            data["Sleep_Hours"], errors="coerce"
         )
 
         data["Sleep_Hours"] = data["Sleep_Hours"].fillna(
             data["Sleep_Hours"].median()
         )
 
-        # Remove rows with missing salt and stress values
         data = data.dropna(
             subset=["Salt_Intake", "Stress_Level"]
         ).copy()
 
-        # Fill remaining numeric missing values with the median
-        numeric_columns = [
+        columns_to_fill = [
             "Waist_Circumference_cm",
             "Creatinine_mg_dL",
             "Fasting_Glucose_mg_dL",
             "Cholesterol_mg_dL"
         ]
 
-        for column in numeric_columns:
+        for column in columns_to_fill:
             data[column] = pd.to_numeric(
-                data[column],
-                errors="coerce"
+                data[column], errors="coerce"
             )
 
             data[column] = data[column].fillna(
                 data[column].median()
             )
 
-    return data
-
-
-# Prepare dataset columns
-
-def prepare_data(data):
-
-    # Convert numerical columns
+    # Convert columns into numbers
     numeric_columns = [
         "Age",
         "BMI",
@@ -276,8 +295,7 @@ def prepare_data(data):
 
     for column in numeric_columns:
         data[column] = pd.to_numeric(
-            data[column],
-            errors="coerce"
+            data[column], errors="coerce"
         )
 
     # Create age groups
@@ -296,122 +314,269 @@ def prepare_data(data):
         right=False
     )
 
+    # Check dataset records
+    status_counts = (
+        data["Hypertension"]
+        .value_counts()
+        .reindex(["No", "Yes"], fill_value=0)
+        .to_dict()
+    )
+
+    gender_table = pd.crosstab(
+        data["Gender"], data["Hypertension"]
+    ).reindex(
+        index=["Male", "Female"],
+        columns=["No", "Yes"],
+        fill_value=0
+    )
+
+    gender_counts = {
+        gender: {
+            "No": int(gender_table.loc[gender, "No"]),
+            "Yes": int(gender_table.loc[gender, "Yes"])
+        }
+        for gender in ["Male", "Female"]
+    }
+
+    if (
+        len(data) != 4849
+        or status_counts != EXPECTED_STATUS
+        or gender_counts != EXPECTED_GENDER
+    ):
+        raise ValueError(
+            "Dataset verification failed. "
+            "Please check the correct cleaned CSV file."
+        )
+
     return data
 
+
 # Select the dataset
+if DATA_PATH.is_file():
+    selected_data_path = DATA_PATH
 
-if DATA_PATH.exists():
-    selected_file = DATA_PATH
-    is_raw = False
-
-elif RAW_DATA_PATH.exists():
-    selected_file = RAW_DATA_PATH
-    is_raw = True
+elif RAW_DATA_PATH.is_file():
+    selected_data_path = RAW_DATA_PATH
 
 else:
-    st.error("Dataset not found. Please check your data folder.")
+    st.error(
+        "Dataset not found. Add the CSV file inside the data folder."
+    )
     st.stop()
 
-
-# Load and prepare the data
 
 try:
-    df = load_data(selected_file, is_raw)
-    df = prepare_data(df)
+    df = load_data(str(selected_data_path))
 
 except Exception as error:
-    st.error(f"Unable to load the dataset: {error}")
+    st.error(f"Could not load dataset: {error}")
     st.stop()
 
 
-# Check the total number of records
+# 7. Reusable functions
+def calculate_rate(data, column):
 
-if len(df) != EXPECTED_ROWS:
-    st.error(
-        f"Expected {EXPECTED_ROWS} rows, but found {len(df)} rows."
+    result = data.dropna(subset=[column])
+
+    result = result.groupby(
+        column, observed=True
+    )["Hypertension"].apply(
+        lambda values: (values == "Yes").mean() * 100
     )
-    st.stop()
+
+    return result.reset_index(name="Hypertension Rate")
 
 
-# Check hypertension counts
+def style_chart(figure, height=410):
 
-actual_status = df["Hypertension"].value_counts().to_dict()
-
-if actual_status != EXPECTED_STATUS:
-    st.error("Hypertension counts do not match the expected values.")
-    st.write("Actual counts:", actual_status)
-    st.stop()
-
-# Check gender counts
-
-actual_gender = pd.crosstab(
-    df["Gender"],
-    df["Hypertension"]
-).to_dict(orient="index")
-
-for gender, expected_counts in EXPECTED_GENDER.items():
-    actual_counts = actual_gender.get(gender, {})
-
-    for status, expected_count in expected_counts.items():
-        if actual_counts.get(status, 0) != expected_count:
-            st.error(
-                f"Gender validation failed: {gender} - {status}"
-            )
-            st.stop()
-
-# Calculate hypertension rate
-
-def calculate_rate(data, group_column):
-
-    result = (
-        data.groupby(group_column, observed=False)["Hypertension"]
-        .apply(lambda values: (values == "Yes").mean() * 100)
-        .reset_index(name="Hypertension Rate")
+    figure.update_layout(
+        template="plotly_white",
+        height=height,
+        font=dict(family="Arial", color=DARK, size=12),
+        title=dict(font=dict(size=17, color=DARK), x=0.03),
+        paper_bgcolor=WHITE,
+        plot_bgcolor=WHITE,
+        margin=dict(l=45, r=30, t=65, b=45)
     )
+
+    figure.update_xaxes(showgrid=False, color=DARK)
+    figure.update_yaxes(gridcolor="#E6E8EB", color=DARK)
+
+    return figure
+
+
+def show_metric(label, value, note=""):
+
+    st.markdown(
+        f"""
+        <div class="metric-card">
+            <div class="metric-label">{label}</div>
+            <div class="metric-value">{value}</div>
+            <div class="metric-note">{note}</div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+
+def add_heatmap_labels(figure, matrix):
+
+    for row in matrix.index:
+        for column in matrix.columns:
+
+            value = matrix.loc[row, column]
+
+            if pd.notna(value):
+                figure.add_annotation(
+                    x=column,
+                    y=row,
+                    text=f"{value:.1f}%",
+                    showarrow=False,
+                    font=dict(color=DARK, size=12)
+                )
+
+    return figure
+
+
+def apply_filters(data, selections, exclude_status=False):
+
+    result = data.copy()
+
+    for column, values in selections.items():
+
+        if values and not (
+            exclude_status and column == "Hypertension"
+        ):
+            result = result[
+                result[column].astype(str).isin(values)
+            ]
 
     return result
 
 
-# Apply chart styling
-
-def style_chart(fig, title):
-
-    fig.update_layout(
-        title=title,
-        template="plotly_white",
-        height=420,
-        margin=dict(l=30, r=30, t=60, b=30),
-        font=dict(color=DARK)
-    )
-
-    return fig
+# 8. Dashboard header
+st.markdown(
+    """
+    <div class="dashboard-header">
+        <h1>Hypertension Risk Analysis</h1>
+        <p>Interactive demographic, health and lifestyle analytics dashboard</p>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
 
 
-# Display metric cards
+# 9. Page navigation
+if "page" not in st.session_state:
+    st.session_state.page = "Overview"
 
-def show_metric(label, value):
+for row_start in (0, 3):
 
-    st.metric(
-        label=label,
-        value=value
-    )
+    columns = st.columns(3, gap="medium")
+
+    for offset, column in enumerate(columns):
+
+        page_index = row_start + offset
+        page_name = PAGES[page_index]
+
+        with column:
+
+            if st.button(
+                page_name,
+                key=f"navigation_{page_index}",
+                type=(
+                    "primary"
+                    if st.session_state.page == page_name
+                    else "secondary"
+                ),
+                use_container_width=True
+            ):
+                st.session_state.page = page_name
+                st.rerun()
+
+current_page = st.session_state.page
 
 
-# Apply dashboard filters
+# 10. Dashboard filters
+with st.expander("Dashboard Filters"):
 
-def apply_filters(data, filters, exclude_status=False):
+    row_one = st.columns(3)
 
-    filtered_data = data.copy()
+    with row_one[0]:
+        selected_gender = st.multiselect(
+            "Gender",
+            sorted(df["Gender"].dropna().astype(str).unique())
+        )
 
-    for column, selected_values in filters.items():
+    with row_one[1]:
+        selected_age = st.multiselect(
+            "Age Group", AGE_ORDER
+        )
 
-        if column == "Hypertension" and exclude_status:
-            continue
+    with row_one[2]:
+        selected_status = st.multiselect(
+            "Hypertension Status", ["Yes", "No"]
+        )
 
-        if selected_values and "All" not in selected_values:
-            filtered_data = filtered_data[
-                filtered_data[column].astype(str).isin(selected_values)
-            ]
+    row_two = st.columns(3)
 
-    return filtered_data
+    with row_two[0]:
+        selected_activity = st.multiselect(
+            "Physical Activity",
+            sorted(df["Physical_Activity"].dropna().astype(str).unique())
+        )
+
+    with row_two[1]:
+        selected_smoking = st.multiselect(
+            "Smoking Status",
+            sorted(df["Smoking_Status"].dropna().astype(str).unique())
+        )
+
+    with row_two[2]:
+        selected_family = st.multiselect(
+            "Family History",
+            sorted(df["Family_History_HTN"].dropna().astype(str).unique())
+        )
+
+    row_three = st.columns(2)
+
+    with row_three[0]:
+        selected_alcohol = st.multiselect(
+            "Alcohol Consumption",
+            sorted(df["Alcohol_Consumption"].dropna().astype(str).unique())
+        )
+
+    with row_three[1]:
+        selected_bmi = st.multiselect(
+            "BMI Category", BMI_ORDER
+        )
+
+
+FILTERS = {
+    "Gender": selected_gender,
+    "Age_Group": selected_age,
+    "Hypertension": selected_status,
+    "Physical_Activity": selected_activity,
+    "Smoking_Status": selected_smoking,
+    "Family_History_HTN": selected_family,
+    "Alcohol_Consumption": selected_alcohol,
+    "BMI_Category": selected_bmi
+}
+
+filtered = apply_filters(df, FILTERS)
+
+rate_data = apply_filters(
+    df, FILTERS, exclude_status=True
+)
+
+if filtered.empty:
+    st.warning("No records match the selected filters.")
+    st.stop()
+
+st.caption(f"Showing {len(filtered):,} of {len(df):,} records")
+
+st.caption(
+    "Percentage comparisons include both hypertension statuses. "
+    "The status filter does not change prevalence calculations."
+)
 
