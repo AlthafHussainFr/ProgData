@@ -97,3 +97,75 @@ EXPECTED_GENDER = {
 #Expected total number of rows
 
 EXPECTED_ROWS = 4849
+
+# Dashboard styling
+
+st.markdown("""
+<style>
+
+/* Main dashboard background */
+.stApp {
+    background-color: #FFFFFF;
+}
+
+/* Main page heading */
+h1 {
+    color: #202124;
+    font-weight: 700;
+}
+
+/* Section headings */
+h2, h3 {
+    color: #202124;
+}
+
+/* Metric cards */
+div[data-testid="stMetric"] {
+    background-color: #F5F8FA;
+    border: 1px solid #E1E6EB;
+    padding: 16px;
+    border-radius: 10px;
+}
+
+/* Navigation buttons */
+div.stButton > button {
+    width: 100%;
+    height: 64px;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+    padding: 10px 14px;
+    background-color: #FFFFFF;
+    color: #202124;
+    border: 1px solid #BFC6CE;
+    border-radius: 10px;
+    font-weight: 650;
+    line-height: 1.3;
+}
+
+/* Navigation button hover */
+div.stButton > button:hover {
+    background-color: #F1F6FA;
+    border-color: #6F9FBE;
+}
+
+/* Selected navigation button */
+div.stButton > button[kind="primary"] {
+    background-color: #EAF2F8;
+    border: 2px solid #6F9FBE;
+}
+
+/* Dashboard footer */
+.dashboard-footer {
+    text-align: center;
+    color: #777777;
+    padding: 20px;
+    font-size: 13px;
+}
+
+</style>
+""")
+
