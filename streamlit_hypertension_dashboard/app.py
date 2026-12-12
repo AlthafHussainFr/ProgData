@@ -971,3 +971,158 @@ elif current_page == "Lifestyle Insights":
             style_chart(figure, 450),
             use_container_width=True
         )
+# 15. Risk patterns page
+elif current_page == "Risk Patterns":
+
+    st.markdown(
+        '<div class="section-title">Risk Patterns</div>',
+        unsafe_allow_html=True
+    )
+
+    columns = st.columns(2)
+
+    family_rates = calculate_rate(
+        rate_data, "Family_History_HTN"
+    )
+
+    with columns[0]:
+
+        figure = px.bar(
+            family_rates,
+            x="Family_History_HTN",
+            y="Hypertension Rate",
+            text=family_rates["Hypertension Rate"].map(
+                lambda value: f"{value:.2f}%"
+            ),
+            color_discrete_sequence=[BLUE],
+            title="Hypertension Rate by Family History"
+        )
+
+        figure.update_traces(textposition="outside")
+        figure.update_yaxes(ticksuffix="%")
+
+        st.plotly_chart(
+            style_chart(figure),
+            use_container_width=True
+        )
+
+    gender_counts = pd.crosstab(
+        rate_data["Gender"],
+        rate_data["Hypertension"]
+    ).reindex(
+        index=["Male", "Female"],
+        columns=["No", "Yes"],
+        fill_value=0
+    )
+
+    gender_summary = gender_counts.copy()
+
+    gender_summary["Total Participants"] = (
+        gender_counts["No"] + gender_counts["Yes"]
+    )
+
+    gender_summary["Hypertension Rate (%)"] = (
+        gender_counts["Yes"]
+        / gender_summary["Total Participants"]
+        * 100
+    ).round(2)
+
+    total_cases = int(gender_counts["Yes"].sum())
+
+    if total_cases:
+        gender_summary["Share of Hypertension Cases (%)"] = (
+            gender_counts["Yes"] / total_cases * 100
+        ).round(2)
+    else:
+        gender_summary["Share of Hypertension Cases (%)"] = np.nan
+
+    gender_summary = gender_summary.reset_index()
+
+    with columns[1]:
+
+        figure = px.bar(
+            gender_summary,
+            x="Gender",
+            y="Hypertension Rate (%)",
+            text=gender_summary["Hypertension Rate (%)"].map(
+                lambda value: f"{value:.2f}%"
+            ),
+            color_discrete_sequence=[BLUE],
+            title="Hypertension Rate by Gender"
+        )
+
+        figure.update_traces(textposition="outside")
+        figure.update_yaxes(ticksuffix="%")
+
+        st.plotly_chart(
+            style_chart(figure),
+            use_container_width=True
+        )
+
+    st.markdown("### Gender Breakdown")
+
+    gender_display = gender_summary[
+        [
+            "Gender",
+            "Total Participants",
+            "No",
+            "Yes",
+            "Hypertension Rate (%)",
+            "Share of Hypertension Cases (%)"
+        ]
+    ].rename(
+        columns={
+            "No": "Without Hypertension",
+            "Yes": "With Hypertension"
+        }
+    )
+
+    st.dataframe(
+        gender_display,
+        use_container_width=True,
+        hide_index=True
+    )
+
+    st.caption(
+        "Hypertension rate is calculated within each gender. "
+        "Share of cases is calculated from all hypertension cases."
+    )
+
+    age_activity = (
+        rate_data.groupby(
+            ["Age_Group", "Physical_Activity"],
+            observed=True
+        )["Hypertension"]
+        .apply(lambda values: (values == "Yes").mean() * 100)
+        .unstack()
+    )
+
+    if not age_activity.empty:
+
+        figure = px.imshow(
+            age_activity,
+            aspect="auto",
+            zmin=0,
+            zmax=100,
+            color_continuous_scale=[
+                "#F7FBFF",
+                "#DCEAF4",
+                "#A9CDE3",
+                "#F2D2B2"
+            ],
+            labels={
+                "x": "Physical activity",
+                "y": "Age group",
+                "color": "Hypertension (%)"
+            },
+            title="Hypertension Rate by Age and Activity"
+        )
+
+        figure = add_heatmap_labels(
+            figure, age_activity
+        )
+
+        st.plotly_chart(
+            style_chart(figure, 450),
+            use_container_width=True
+        )
