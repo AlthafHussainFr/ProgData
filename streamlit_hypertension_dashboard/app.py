@@ -1126,3 +1126,153 @@ elif current_page == "Risk Patterns":
             style_chart(figure, 450),
             use_container_width=True
         )
+# 16. Dataset information page
+elif current_page == "Dataset Information":
+
+    st.markdown(
+        '<div class="section-title">Explore Your Dataset</div>',
+        unsafe_allow_html=True
+    )
+
+    st.write(
+        "Search, filter, sort and download the records currently displayed."
+    )
+
+    data_view = filtered.copy()
+
+    # Search records
+    search_text = st.text_input(
+        "Search across all columns",
+        placeholder="Type a value to search..."
+    )
+
+    if search_text:
+
+        search_mask = data_view.astype(str).apply(
+            lambda column: column.str.contains(
+                search_text,
+                case=False,
+                na=False,
+                regex=False
+            )
+        ).any(axis=1)
+
+        data_view = data_view[search_mask]
+
+    # Numeric filter
+    with st.expander("Numeric filters"):
+
+        numeric_columns = data_view.select_dtypes(
+            include=np.number
+        ).columns.tolist()
+
+        if numeric_columns and not data_view.empty:
+
+            numeric_column = st.selectbox(
+                "Choose numeric variable",
+                numeric_columns
+            )
+
+            values = data_view[numeric_column].dropna()
+
+            if not values.empty:
+
+                minimum = float(values.min())
+                maximum = float(values.max())
+
+                if minimum < maximum:
+
+                    lower, upper = st.slider(
+                        f"Select {numeric_column} range",
+                        min_value=minimum,
+                        max_value=maximum,
+                        value=(minimum, maximum)
+                    )
+
+                    data_view = data_view[
+                        data_view[numeric_column].between(lower, upper)
+                    ]
+
+    # Category filter
+    with st.expander("Additional category filter"):
+
+        category_columns = data_view.select_dtypes(
+            include=["object", "category", "string"]
+        ).columns.tolist()
+
+        if category_columns and not data_view.empty:
+
+            category_column = st.selectbox(
+                "Choose category variable",
+                category_columns
+            )
+
+            category_options = sorted(
+                data_view[category_column]
+                .dropna()
+                .astype(str)
+                .unique()
+                .tolist()
+            )
+
+            selected_categories = st.multiselect(
+                f"Select {category_column} values",
+                category_options
+            )
+
+            if selected_categories:
+
+                data_view = data_view[
+                    data_view[category_column]
+                    .astype(str)
+                    .isin(selected_categories)
+                ]
+
+    st.markdown("### Filtered Records")
+
+    st.caption(f"{len(data_view):,} records displayed")
+
+    # Sort and display records
+    if data_view.empty:
+
+        st.info("No records match the current search and filters.")
+
+    else:
+
+        columns = st.columns(2)
+
+        with columns[0]:
+            sort_column = st.selectbox(
+                "Sort by",
+                data_view.columns.tolist()
+            )
+
+        with columns[1]:
+            sort_order = st.selectbox(
+                "Sort order",
+                ["Ascending", "Descending"]
+            )
+
+        data_view = data_view.sort_values(
+            sort_column,
+            ascending=(sort_order == "Ascending"),
+            na_position="last"
+        )
+
+        st.dataframe(
+            data_view,
+            use_container_width=True,
+            hide_index=True,
+            height=470
+        )
+
+    # Download filtered records
+    csv_data = data_view.to_csv(index=False).encode("utf-8")
+
+    st.download_button(
+        "Download Filtered Data (CSV)",
+        data=csv_data,
+        file_name="hypertension_filtered_data.csv",
+        mime="text/csv",
+        use_container_width=True
+    )
