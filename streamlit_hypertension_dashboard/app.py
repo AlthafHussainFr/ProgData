@@ -359,3 +359,59 @@ for gender, expected_counts in EXPECTED_GENDER.items():
             )
             st.stop()
 
+# Calculate hypertension rate
+
+def calculate_rate(data, group_column):
+
+    result = (
+        data.groupby(group_column, observed=False)["Hypertension"]
+        .apply(lambda values: (values == "Yes").mean() * 100)
+        .reset_index(name="Hypertension Rate")
+    )
+
+    return result
+
+
+# Apply chart styling
+
+def style_chart(fig, title):
+
+    fig.update_layout(
+        title=title,
+        template="plotly_white",
+        height=420,
+        margin=dict(l=30, r=30, t=60, b=30),
+        font=dict(color=DARK)
+    )
+
+    return fig
+
+
+# Display metric cards
+
+def show_metric(label, value):
+
+    st.metric(
+        label=label,
+        value=value
+    )
+
+
+# Apply dashboard filters
+
+def apply_filters(data, filters, exclude_status=False):
+
+    filtered_data = data.copy()
+
+    for column, selected_values in filters.items():
+
+        if column == "Hypertension" and exclude_status:
+            continue
+
+        if selected_values and "All" not in selected_values:
+            filtered_data = filtered_data[
+                filtered_data[column].astype(str).isin(selected_values)
+            ]
+
+    return filtered_data
+
