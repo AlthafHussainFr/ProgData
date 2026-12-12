@@ -71,3 +71,29 @@ REQUIRED_COLUMNS = [
     "Fasting_Glucose_mg_dL",
     "Cholesterol_mg_dL"
 ]
+
+# Expected hypertension counts
+
+EXPECTED_STATUS = {
+    "No": 3157,
+    "Yes": 1692
+}
+
+
+# Expected gender and hypertension counts
+
+EXPECTED_GENDER = {
+    "Male": {
+        "No": 1328,
+        "Yes": 1018
+    },
+    "Female": {
+        "No": 1829,
+        "Yes": 674
+    }
+}
+
+
+#Expected total number of rows
+
+EXPECTED_ROWS = 4849
