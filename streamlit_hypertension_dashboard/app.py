@@ -45,3 +45,29 @@ BMI_ORDER = [
     "Overweight",
     "Obesity"
 ]
+
+# Dataset file locations
+
+DATA_PATH = Path("data/hypertension_cleaned.csv")
+RAW_DATA_PATH = Path("data/hypertension_dataset_5000.csv")
+
+
+# Required dataset columns
+
+REQUIRED_COLUMNS = [
+    "Age",
+    "Gender",
+    "BMI",
+    "Hypertension",
+    "Physical_Activity",
+    "Smoking_Status",
+    "Alcohol_Consumption",
+    "Sleep_Hours",
+    "Family_History_HTN",
+    "Salt_Intake",
+    "Stress_Level",
+    "Waist_Circumference_cm",
+    "Creatinine_mg_dL",
+    "Fasting_Glucose_mg_dL",
+    "Cholesterol_mg_dL"
+]
