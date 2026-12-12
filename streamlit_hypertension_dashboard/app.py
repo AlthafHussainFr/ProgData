@@ -1276,3 +1276,16 @@ elif current_page == "Dataset Information":
         mime="text/csv",
         use_container_width=True
     )
+
+# 17. Dashboard footer
+st.markdown("---")
+
+st.markdown(
+    """
+    <div class="dashboard-footer">
+        <b>Hypertension Risk Analysis Dashboard</b><br>
+        &copy; 2026 Althaf Hussain. All rights reserved.
+    </div>
+    """,
+    unsafe_allow_html=True
+)
