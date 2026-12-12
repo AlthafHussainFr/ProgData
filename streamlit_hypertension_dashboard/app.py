@@ -297,3 +297,65 @@ def prepare_data(data):
     )
 
     return data
+
+# Select the dataset
+
+if DATA_PATH.exists():
+    selected_file = DATA_PATH
+    is_raw = False
+
+elif RAW_DATA_PATH.exists():
+    selected_file = RAW_DATA_PATH
+    is_raw = True
+
+else:
+    st.error("Dataset not found. Please check your data folder.")
+    st.stop()
+
+
+# Load and prepare the data
+
+try:
+    df = load_data(selected_file, is_raw)
+    df = prepare_data(df)
+
+except Exception as error:
+    st.error(f"Unable to load the dataset: {error}")
+    st.stop()
+
+
+# Check the total number of records
+
+if len(df) != EXPECTED_ROWS:
+    st.error(
+        f"Expected {EXPECTED_ROWS} rows, but found {len(df)} rows."
+    )
+    st.stop()
+
+
+# Check hypertension counts
+
+actual_status = df["Hypertension"].value_counts().to_dict()
+
+if actual_status != EXPECTED_STATUS:
+    st.error("Hypertension counts do not match the expected values.")
+    st.write("Actual counts:", actual_status)
+    st.stop()
+
+# Check gender counts
+
+actual_gender = pd.crosstab(
+    df["Gender"],
+    df["Hypertension"]
+).to_dict(orient="index")
+
+for gender, expected_counts in EXPECTED_GENDER.items():
+    actual_counts = actual_gender.get(gender, {})
+
+    for status, expected_count in expected_counts.items():
+        if actual_counts.get(status, 0) != expected_count:
+            st.error(
+                f"Gender validation failed: {gender} - {status}"
+            )
+            st.stop()
+
