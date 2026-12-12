@@ -258,3 +258,42 @@ def load_data(file_path, is_raw=False):
 
     return data
 
+
+# Prepare dataset columns
+
+def prepare_data(data):
+
+    # Convert numerical columns
+    numeric_columns = [
+        "Age",
+        "BMI",
+        "Sleep_Hours",
+        "Waist_Circumference_cm",
+        "Creatinine_mg_dL",
+        "Fasting_Glucose_mg_dL",
+        "Cholesterol_mg_dL"
+    ]
+
+    for column in numeric_columns:
+        data[column] = pd.to_numeric(
+            data[column],
+            errors="coerce"
+        )
+
+    # Create age groups
+    data["Age_Group"] = pd.cut(
+        data["Age"],
+        bins=[18, 30, 40, 50, 60, 70, np.inf],
+        labels=AGE_ORDER,
+        right=False
+    )
+
+    # Create BMI categories
+    data["BMI_Category"] = pd.cut(
+        data["BMI"],
+        bins=[-np.inf, 18.5, 25, 30, np.inf],
+        labels=BMI_ORDER,
+        right=False
+    )
+
+    return data
