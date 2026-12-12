@@ -169,3 +169,92 @@ div.stButton > button[kind="primary"] {
 </style>
 """)
 
+# Load and clean the dataset
+
+@st.cache_data
+def load_data(file_path, is_raw=False):
+
+    # Read the CSV file
+    data = pd.read_csv(file_path)
+
+    # Clean column names
+    data.columns = data.columns.str.strip()
+
+    # Remove extra spaces from text values
+    for column in data.select_dtypes(include="object").columns:
+        data[column] = data[column].str.strip()
+
+    # Check required columns
+    missing_columns = [
+        column for column in REQUIRED_COLUMNS
+        if column not in data.columns
+    ]
+
+    if missing_columns:
+        raise ValueError(
+            f"Missing required columns: {missing_columns}"
+        )
+
+    # Standardise gender values
+    data["Gender"] = data["Gender"].str.title()
+
+    # Standardise hypertension values
+    data["Hypertension"] = (
+        data["Hypertension"]
+        .astype(str)
+        .str.strip()
+        .str.lower()
+        .replace({
+            "yes": "Yes",
+            "no": "No",
+            "1": "Yes",
+            "0": "No"
+        })
+    )
+
+    # Keep valid hypertension records
+    data = data[
+        data["Hypertension"].isin(["Yes", "No"])
+    ].copy()
+
+    # Handle missing values in the original dataset
+    if is_raw:
+
+        data["Alcohol_Consumption"] = (
+            data["Alcohol_Consumption"].fillna("Unknown")
+        )
+
+        data["Sleep_Hours"] = pd.to_numeric(
+            data["Sleep_Hours"],
+            errors="coerce"
+        )
+
+        data["Sleep_Hours"] = data["Sleep_Hours"].fillna(
+            data["Sleep_Hours"].median()
+        )
+
+        # Remove rows with missing salt and stress values
+        data = data.dropna(
+            subset=["Salt_Intake", "Stress_Level"]
+        ).copy()
+
+        # Fill remaining numeric missing values with the median
+        numeric_columns = [
+            "Waist_Circumference_cm",
+            "Creatinine_mg_dL",
+            "Fasting_Glucose_mg_dL",
+            "Cholesterol_mg_dL"
+        ]
+
+        for column in numeric_columns:
+            data[column] = pd.to_numeric(
+                data[column],
+                errors="coerce"
+            )
+
+            data[column] = data[column].fillna(
+                data[column].median()
+            )
+
+    return data
+
