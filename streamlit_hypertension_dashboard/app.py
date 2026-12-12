@@ -675,4 +675,299 @@ if current_page == "Overview":
         style_chart(figure, 440),
         use_container_width=True
     )
+# 12. Population profile page
+elif current_page == "Population Profile":
 
+    st.markdown(
+        '<div class="section-title">Population Profile</div>',
+        unsafe_allow_html=True
+    )
+
+    columns = st.columns(2)
+
+    age_counts = (
+        filtered["Age_Group"]
+        .value_counts()
+        .reindex(AGE_ORDER, fill_value=0)
+        .rename_axis("Age Group")
+        .reset_index(name="Participants")
+    )
+
+    with columns[0]:
+
+        figure = px.bar(
+            age_counts,
+            x="Age Group",
+            y="Participants",
+            text="Participants",
+            color_discrete_sequence=[BLUE],
+            title="Participants by Age Group"
+        )
+
+        figure.update_traces(textposition="outside")
+
+        st.plotly_chart(
+            style_chart(figure),
+            use_container_width=True
+        )
+
+    gender_counts = (
+        filtered["Gender"]
+        .value_counts()
+        .rename_axis("Gender")
+        .reset_index(name="Participants")
+    )
+
+    with columns[1]:
+
+        figure = px.pie(
+            gender_counts,
+            names="Gender",
+            values="Participants",
+            hole=0.55,
+            color_discrete_sequence=[BLUE, TEAL],
+            title="Gender Distribution"
+        )
+
+        st.plotly_chart(
+            style_chart(figure),
+            use_container_width=True
+        )
+
+    bmi_counts = (
+        filtered["BMI_Category"]
+        .value_counts()
+        .reindex(BMI_ORDER, fill_value=0)
+        .rename_axis("BMI Category")
+        .reset_index(name="Participants")
+    )
+
+    figure = px.bar(
+        bmi_counts,
+        x="BMI Category",
+        y="Participants",
+        text="Participants",
+        color_discrete_sequence=[BLUE],
+        title="BMI Category Distribution"
+    )
+
+    figure.update_traces(textposition="outside")
+
+    st.plotly_chart(
+        style_chart(figure),
+        use_container_width=True
+    )
+
+    age_rates = calculate_rate(
+        rate_data, "Age_Group"
+    ).sort_values("Age_Group")
+
+    figure = px.line(
+        age_rates,
+        x="Age_Group",
+        y="Hypertension Rate",
+        markers=True,
+        color_discrete_sequence=[TEAL],
+        title="Hypertension Rate by Age Group"
+    )
+
+    figure.update_yaxes(ticksuffix="%")
+
+    st.plotly_chart(
+        style_chart(figure),
+        use_container_width=True
+    )
+
+
+# 13. Health indicators page
+elif current_page == "Health Indicators":
+
+    st.markdown(
+        '<div class="section-title">Health Indicators</div>',
+        unsafe_allow_html=True
+    )
+
+    measurements = [
+        "BMI",
+        "Waist_Circumference_cm",
+        "Creatinine_mg_dL",
+        "Fasting_Glucose_mg_dL",
+        "Cholesterol_mg_dL",
+        "Sleep_Hours"
+    ]
+
+    selected_measurement = st.selectbox(
+        "Select measurement",
+        measurements,
+        format_func=lambda value: value.replace("_", " ")
+    )
+
+    columns = st.columns(2)
+
+    with columns[0]:
+
+        figure = px.histogram(
+            filtered,
+            x=selected_measurement,
+            color="Hypertension",
+            barmode="overlay",
+            opacity=0.75,
+            color_discrete_map=STATUS_COLOURS,
+            title=f"{selected_measurement.replace('_', ' ')} Distribution"
+        )
+
+        st.plotly_chart(
+            style_chart(figure),
+            use_container_width=True
+        )
+
+    with columns[1]:
+
+        figure = px.box(
+            filtered,
+            x="Hypertension",
+            y=selected_measurement,
+            color="Hypertension",
+            color_discrete_map=STATUS_COLOURS,
+            category_orders={"Hypertension": ["No", "Yes"]},
+            title=f"{selected_measurement.replace('_', ' ')} by Status"
+        )
+
+        st.plotly_chart(
+            style_chart(figure),
+            use_container_width=True
+        )
+
+    summary = (
+        filtered.groupby("Hypertension")[selected_measurement]
+        .agg(["count", "mean", "median", "std", "min", "max"])
+        .round(2)
+        .reset_index()
+    )
+
+    st.markdown("### Measurement Summary")
+
+    st.dataframe(
+        summary,
+        use_container_width=True,
+        hide_index=True
+    )
+
+    figure = px.scatter(
+        filtered,
+        x="Waist_Circumference_cm",
+        y="BMI",
+        color="Hypertension",
+        color_discrete_map=STATUS_COLOURS,
+        hover_data=["Age", "Gender"],
+        title="BMI and Waist Circumference"
+    )
+
+    st.plotly_chart(
+        style_chart(figure),
+        use_container_width=True
+    )
+
+
+# 14. Lifestyle insights page
+elif current_page == "Lifestyle Insights":
+
+    st.markdown(
+        '<div class="section-title">Lifestyle Insights</div>',
+        unsafe_allow_html=True
+    )
+
+    lifestyle_factors = [
+        "Physical_Activity",
+        "Smoking_Status",
+        "Alcohol_Consumption",
+        "Salt_Intake",
+        "Stress_Level"
+    ]
+
+    selected_factor = st.selectbox(
+        "Select lifestyle factor",
+        lifestyle_factors,
+        format_func=lambda value: value.replace("_", " ")
+    )
+
+    factor_rates = calculate_rate(
+        rate_data, selected_factor
+    )
+
+    figure = px.bar(
+        factor_rates,
+        x=selected_factor,
+        y="Hypertension Rate",
+        text=factor_rates["Hypertension Rate"].map(
+            lambda value: f"{value:.1f}%"
+        ),
+        color_discrete_sequence=[BLUE],
+        title=f"Hypertension Rate by {selected_factor.replace('_', ' ')}"
+    )
+
+    figure.update_traces(textposition="outside")
+    figure.update_yaxes(ticksuffix="%")
+
+    st.plotly_chart(
+        style_chart(figure),
+        use_container_width=True
+    )
+
+    figure = px.box(
+        filtered,
+        x="Hypertension",
+        y="Sleep_Hours",
+        color="Hypertension",
+        color_discrete_map=STATUS_COLOURS,
+        category_orders={"Hypertension": ["No", "Yes"]},
+        points="outliers",
+        title="Sleep Duration by Hypertension Status"
+    )
+
+    figure.update_xaxes(title="Hypertension status")
+    figure.update_yaxes(title="Sleep duration (hours)")
+
+    st.plotly_chart(
+        style_chart(figure, 440),
+        use_container_width=True
+    )
+
+    smoking_alcohol = (
+        rate_data.groupby(
+            ["Smoking_Status", "Alcohol_Consumption"],
+            observed=True
+        )["Hypertension"]
+        .apply(lambda values: (values == "Yes").mean() * 100)
+        .unstack()
+    )
+
+    if not smoking_alcohol.empty:
+
+        figure = px.imshow(
+            smoking_alcohol,
+            aspect="auto",
+            zmin=0,
+            zmax=100,
+            color_continuous_scale=[
+                "#F7FBFF",
+                "#DCEAF4",
+                "#A9CDE3",
+                "#F2D2B2"
+            ],
+            labels={
+                "x": "Alcohol consumption",
+                "y": "Smoking status",
+                "color": "Hypertension (%)"
+            },
+            title="Hypertension Rate by Smoking and Alcohol Patterns"
+        )
+
+        figure = add_heatmap_labels(
+            figure, smoking_alcohol
+        )
+
+        st.plotly_chart(
+            style_chart(figure, 450),
+            use_container_width=True
+        )
