@@ -758,27 +758,6 @@ elif current_page == "Population Profile":
         use_container_width=True
     )
 
-    age_rates = calculate_rate(
-        rate_data, "Age_Group"
-    ).sort_values("Age_Group")
-
-    figure = px.line(
-        age_rates,
-        x="Age_Group",
-        y="Hypertension Rate",
-        markers=True,
-        color_discrete_sequence=[TEAL],
-        title="Hypertension Rate by Age Group"
-    )
-
-    figure.update_yaxes(ticksuffix="%")
-
-    st.plotly_chart(
-        style_chart(figure),
-        use_container_width=True
-    )
-
-
 # 13. Health indicators page
 elif current_page == "Health Indicators":
 
