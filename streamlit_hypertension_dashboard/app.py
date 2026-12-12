@@ -579,4 +579,100 @@ st.caption(
     "Percentage comparisons include both hypertension statuses. "
     "The status filter does not change prevalence calculations."
 )
+# 11. Overview page
+if current_page == "Overview":
+
+    st.markdown(
+        '<div class="section-title">Dashboard Overview</div>',
+        unsafe_allow_html=True
+    )
+
+    total = len(filtered)
+    yes_count = int((filtered["Hypertension"] == "Yes").sum())
+    no_count = int((filtered["Hypertension"] == "No").sum())
+    prevalence = yes_count / total * 100
+
+    columns = st.columns(4)
+
+    metrics = [
+        ("Total Participants", f"{total:,}", "Filtered records"),
+        ("Hypertension Cases", f"{yes_count:,}", "Status: Yes"),
+        ("Without Hypertension", f"{no_count:,}", "Status: No"),
+        ("Hypertension Rate", f"{prevalence:.1f}%", "Selected population")
+    ]
+
+    for column, metric in zip(columns, metrics):
+        with column:
+            show_metric(*metric)
+
+    status_counts = (
+        filtered["Hypertension"]
+        .value_counts()
+        .reindex(["Yes", "No"], fill_value=0)
+        .rename_axis("Status")
+        .reset_index(name="Participants")
+    )
+
+    columns = st.columns(2)
+
+    with columns[0]:
+
+        figure = px.pie(
+            status_counts,
+            names="Status",
+            values="Participants",
+            hole=0.6,
+            color="Status",
+            color_discrete_map=STATUS_COLOURS,
+            title="Hypertension Distribution"
+        )
+
+        st.plotly_chart(
+            style_chart(figure),
+            use_container_width=True
+        )
+
+    with columns[1]:
+
+        figure = px.bar(
+            status_counts,
+            x="Status",
+            y="Participants",
+            color="Status",
+            text="Participants",
+            color_discrete_map=STATUS_COLOURS,
+            title="Participant Count"
+        )
+
+        figure.update_traces(textposition="outside")
+
+        st.plotly_chart(
+            style_chart(figure),
+            use_container_width=True
+        )
+
+    age_rates = calculate_rate(
+        rate_data, "Age_Group"
+    ).sort_values("Age_Group")
+
+    figure = px.line(
+        age_rates,
+        x="Age_Group",
+        y="Hypertension Rate",
+        markers=True,
+        color_discrete_sequence=[BLUE],
+        title="Hypertension Prevalence Across Age Groups"
+    )
+
+    figure.update_traces(
+        line=dict(width=4),
+        marker=dict(size=10, color=TEAL)
+    )
+
+    figure.update_yaxes(ticksuffix="%")
+
+    st.plotly_chart(
+        style_chart(figure, 440),
+        use_container_width=True
+    )
 
